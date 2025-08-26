@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:getx_intro/value_controller.dart';
 
 void main() {
   runApp(const MyApp());
@@ -17,21 +19,15 @@ class MyApp extends StatelessWidget {
   }
 }
 
-class HomePage extends StatefulWidget {
-  HomePage({Key? key}) : super(key: key);
+class HomePage extends StatelessWidget {
+  HomePage({super.key});
 
-  @override
-  State<HomePage> createState() => _HomePageState();
-}
-
-class _HomePageState extends State<HomePage> {
   final textController = TextEditingController();
 
-  String definedValue = "";
+  final valueController = ValueController();
 
   @override
   Widget build(BuildContext context) {
-    print('Construiu');
     return Scaffold(
       body: Padding(
         padding: const EdgeInsets.all(16),
@@ -39,19 +35,29 @@ class _HomePageState extends State<HomePage> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             //valor
-            Text("Valor definido.: $definedValue"),
+            GetBuilder<ValueController>(
+              init: ValueController(),
+              builder: (ctrl) {
+                return Text("Valor definido.: ${ctrl.definedValue}");
+              },
+            ),
             // campo
             TextField(controller: textController),
             // botão
-            ElevatedButton(
-              onPressed: () {
-                String value = textController.text;
+            GetBuilder<ValueController>(
+              init: valueController,
+              builder: (ctrl) {
+                return ctrl.isLoading
+                    ? CircularProgressIndicator()
+                    : ElevatedButton(
+                      onPressed: () {
+                        String value = textController.text;
 
-                setState(() {
-                  definedValue = value;
-                });
+                        valueController.setValue(value);
+                      },
+                      child: Text('Confirmar'),
+                    );
               },
-              child: Text('Confirmar'),
             ),
           ],
         ),
